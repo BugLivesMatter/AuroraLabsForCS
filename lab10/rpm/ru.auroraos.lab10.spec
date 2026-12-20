@@ -9,7 +9,7 @@ Name:       ru.auroraos.lab10
 # << macros
 
 Summary:    Task notifications
-Version:    0.1
+Version:    0.2
 Release:    1
 Group:      Qt/Qt
 License:    BSD-3-Clause
@@ -17,13 +17,13 @@ URL:        https://community.omprussia.ru/open-source
 Source0:    %{name}-%{version}.tar.bz2
 Source100:  ru.auroraos.lab10.yaml
 Requires:   sailfishsilica-qt5 >= 0.10.9
-Requires:   nemo-qml-plugin-notifications-qt5
-BuildRequires:  pkgconfig(sailfishapp) >= 1.0.2
+BuildRequires:  pkgconfig(auroraapp)
 BuildRequires:  pkgconfig(Qt5Core)
 BuildRequires:  pkgconfig(Qt5Qml)
 BuildRequires:  pkgconfig(Qt5Quick)
-BuildRequires:  pkgconfig(Qt5Network)
-BuildRequires:  desktop-file-utils
+BuildRequires:  pkgconfig(Qt5DBus)
+BuildRequires:  pkgconfig(pushclient)
+BuildRequires:  pkgconfig(nemonotifications-qt5)
 
 %description
 Task notifications.
@@ -55,13 +55,9 @@ rm -rf %{buildroot}
 # >> install post
 # << install post
 
-desktop-file-install --delete-original       \
-  --dir %{buildroot}%{_datadir}/applications             \
-   %{buildroot}%{_datadir}/applications/*.desktop
-
 %files
 %defattr(-,root,root,-)
-%{_bindir}
+%{_bindir}/%{name}
 %defattr(644,root,root,-)
 %{_datadir}/%{name}
 %{_datadir}/applications/%{name}.desktop

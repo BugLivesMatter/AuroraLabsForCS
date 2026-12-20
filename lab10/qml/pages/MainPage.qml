@@ -1,29 +1,9 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
-import Nemo.Notifications 1.0
 
 Page {
     id: page
     allowedOrientations: Orientation.All
-
-    ListModel { id: tasksModel }
-
-    Notification {
-        id: notification
-        summary: "Новая задача"
-        appName: "Уведомления о задачах"
-    }
-
-    Connections {
-        target: pushClient
-        onMessageReceived: {
-            tasksModel.append({ "text": text, "done": false })
-            notification.body = text
-            notification.previewSummary = notification.summary
-            notification.previewBody = text
-            notification.publish()
-        }
-    }
 
     SilicaFlickable {
         anchors.fill: parent
@@ -36,38 +16,42 @@ Page {
 
             PageHeader { title: "Уведомления о задачах" }
 
-            TextField {
-                id: address
+            Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
-                label: "Адрес сервера"
-                text: "http://10.0.2.2:8081"
-                inputMethodHints: Qt.ImhUrlCharactersOnly
-                enabled: !pushClient.subscribed
-            }
-
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: pushClient.subscribed ? "Отключиться" : "Подписаться"
-                enabled: address.text.trim().length > 0
-                onClicked: {
-                    if (pushClient.subscribed)
-                        pushClient.unsubscribe()
-                    else
-                        pushClient.subscribe(address.text)
-                }
+                color: palette.secondaryColor
+                wrapMode: Text.Wrap
+                text: "ApplicationID: " + pushApplication.applicationId
             }
 
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
                 color: palette.secondaryColor
-                wrapMode: Text.WordWrap
-                text: pushClient.status
+                wrapMode: Text.Wrap
+                textFormat: Text.PlainText
+                text: pushApplication.status
             }
 
             Label {
-                visible: tasksModel.count === 0
+                visible: pushApplication.registrationId.length > 0
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                color: palette.secondaryColor
+                wrapMode: Text.Wrap
+                textFormat: Text.PlainText
+                text: "RegistrationID: " + pushApplication.registrationId
+            }
+
+            Button {
+                visible: pushApplication.canRegister
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: "Повторить регистрацию"
+                onClicked: pushApplication.registerForPush()
+            }
+
+            Label {
+                visible: taskRepeater.count === 0
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
                 color: palette.secondaryColor
@@ -75,23 +59,36 @@ Page {
             }
 
             Repeater {
-                model: tasksModel
+                id: taskRepeater
+                model: pushApplication.tasks
                 delegate: Row {
-                    width: content.width
+                    x: Theme.horizontalPageMargin
+                    width: content.width - 2 * x
+                    spacing: Theme.paddingSmall
 
-                    TextSwitch {
-                        width: parent.width - removeButton.width
-                        text: model.text
-                        checked: model.done
+                    Switch {
+                        anchors.verticalCenter: parent.verticalCenter
+                        id: taskSwitch
+                        checked: modelData.done
                         automaticCheck: false
-                        onClicked: tasksModel.setProperty(index, "done", !model.done)
+                        onClicked: pushApplication.toggleTask(index)
+                    }
+
+                    Label {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - taskSwitch.width - removeButton.width - 2 * parent.spacing
+                        wrapMode: Text.Wrap
+                        textFormat: Text.PlainText
+                        text: modelData.text === modelData.title
+                              ? modelData.title : modelData.title + "\n" + modelData.text
                     }
 
                     IconButton {
                         id: removeButton
+                        anchors.verticalCenter: parent.verticalCenter
                         width: Theme.itemSizeMedium
                         icon.source: "image://theme/icon-m-delete"
-                        onClicked: tasksModel.remove(index)
+                        onClicked: pushApplication.removeTask(index)
                     }
                 }
             }

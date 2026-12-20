@@ -2,12 +2,13 @@
 Type=Application
 X-Nemo-Application-Type=silica-qt5
 Icon=ru.auroraos.lab10
-Exec=/usr/bin/ru.auroraos.lab10
+Exec=/usr/bin/ru.auroraos.lab10 %u
 Name=Task notifications
 Name[ru]=Уведомления о задачах
 
-[X-Sailjail]
-Permissions=Internet
+[X-Application]
+Permissions=PushNotifications
 OrganizationName=ru.auroraos
 ApplicationName=lab10
-ExecDBus=/usr/bin/ru.auroraos.lab10
+ExecDBus=/usr/bin/ru.auroraos.lab10 %u
+ExportDBusInterfaces=ru.auroraos.lab10

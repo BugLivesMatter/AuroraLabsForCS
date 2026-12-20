@@ -36,26 +36,61 @@
 **
 *******************************************************************************/
 
-#include <QScopedPointer>
+#include <QDBusConnection>
+#include <QDBusConnectionInterface>
+#include <QDBusMessage>
+#include <QDBusReply>
+#include <QDebug>
 #include <QGuiApplication>
-#include <QQmlContext>
-#include <QQuickView>
+#include <QScopedPointer>
 
-#include <sailfishapp.h>
+#include <auroraapp.h>
 
-#include "pushclient.h"
+#include "application.h"
 
 int main(int argc, char *argv[])
 {
-    QScopedPointer<QGuiApplication> application(SailfishApp::application(argc, argv));
+    QScopedPointer<QGuiApplication> application(Aurora::Application::application(argc, argv));
     application->setOrganizationName(QStringLiteral("ru.auroraos"));
     application->setApplicationName(QStringLiteral("lab10"));
 
-    PushClient notifications;
-    QScopedPointer<QQuickView> view(SailfishApp::createView());
-    view->rootContext()->setContextProperty(QStringLiteral("pushClient"), &notifications);
-    view->setSource(SailfishApp::pathTo(QStringLiteral("qml/lab10.qml")));
-    view->show();
+    const bool noGui = application->arguments().contains(QStringLiteral("/no-gui"));
+    const auto name = Application::applicationId();
+    const auto path = Application::dbusPath();
+    auto bus = QDBusConnection::sessionBus();
+    Application pushApplication;
+
+    if (!bus.isConnected()
+            || !bus.registerObject(path, &pushApplication, QDBusConnection::ExportScriptableSlots)) {
+        qCritical() << "Lab 10: cannot export D-Bus object:" << bus.lastError().message();
+        return 1;
+    }
+
+    // Имя выдаёт сама шина. Второй процесс не создаёт окно и push-клиент.
+    const auto ownership = bus.interface()->registerService(name,
+        QDBusConnectionInterface::DontQueueService, QDBusConnectionInterface::DontAllowReplacement);
+    if (!ownership.isValid()) {
+        qCritical() << "Lab 10: cannot register D-Bus name:" << ownership.error().message();
+        return 1;
+    }
+    if (ownership.value() == QDBusConnectionInterface::ServiceNotRegistered) {
+        if (noGui)
+            return 0;
+
+        const auto open = QDBusMessage::createMethodCall(name, path, name, QStringLiteral("defaultAction"));
+        const QDBusReply<void> reply = bus.call(open, QDBus::Block, 5000);
+        if (reply.isValid())
+            return 0;
+        qWarning() << "Lab 10: cannot open the running window:" << reply.error().message();
+        return 1;
+    }
+    if (ownership.value() != QDBusConnectionInterface::ServiceRegistered)
+        return 1;
+
+    qInfo() << "Lab 10: started," << (noGui ? "background" : "GUI");
+    pushApplication.startPush();
+    if (!noGui)
+        pushApplication.defaultAction();
 
     return application->exec();
 }

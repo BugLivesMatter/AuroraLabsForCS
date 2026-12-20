@@ -37,11 +37,12 @@
 ################################################################################
 
 TARGET = ru.auroraos.lab10
-CONFIG += sailfishapp c++11
-SOURCES += src/main.cpp
-DISTFILES += rpm/ru.auroraos.lab10.spec rpm/ru.auroraos.lab10.yaml README.md AUTHORS.md LICENSE.BSD-3-CLAUSE.md
-SAILFISHAPP_ICONS = 86x86 108x108 128x128 172x172
+CONFIG += auroraapp c++11 link_pkgconfig
+QT += dbus
+PKGCONFIG += pushclient nemonotifications-qt5
+INCLUDEPATH += $$[QT_SYSROOT]/usr/include/pushclient
 
-QT += network
-SOURCES += src/pushclient.cpp
-HEADERS += src/pushclient.h
+SOURCES += src/main.cpp src/application.cpp
+HEADERS += src/application.h
+DISTFILES += rpm/ru.auroraos.lab10.spec rpm/ru.auroraos.lab10.yaml README.md AUTHORS.md LICENSE.BSD-3-CLAUSE.md
+AURORAAPP_ICONS = 86x86 108x108 128x128 172x172
