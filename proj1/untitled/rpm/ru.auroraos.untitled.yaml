@@ -1,0 +1,36 @@
+Name: ru.auroraos.untitled
+Summary: Диктофон для ОС Аврора
+Version: 0.1
+Release: 1
+Group: Qt/Qt
+URL: https://community.omprussia.ru/open-source
+License: BSD-3-Clause
+Sources:
+- '%{name}-%{version}.tar.bz2'
+Description: |
+  Простой диктофон с паузой, таймером записи
+  и списком сохранённых записей.
+Builder: qmake5
+
+PkgConfigBR:
+  - sailfishapp >= 1.0.2
+  - Qt5Core
+  - Qt5Qml
+  - Qt5Quick
+  - Qt5Multimedia
+
+PkgBR:
+
+Requires:
+  - sailfishsilica-qt5 >= 0.10.9
+  - qt5-qtmultimedia
+  - qt5-qtdeclarative-import-multimedia
+  - qt5-qtmultimedia-plugin-mediaservice-gstmediacapture
+  - qt5-qtmultimedia-plugin-mediaservice-gstmediaplayer
+
+Files:
+  - '%{_bindir}'
+  - '%defattr(644,root,root,-)'
+  - '%{_datadir}/%{name}'
+  - '%{_datadir}/applications/%{name}.desktop'
+  - '%{_datadir}/icons/hicolor/*/apps/%{name}.png'

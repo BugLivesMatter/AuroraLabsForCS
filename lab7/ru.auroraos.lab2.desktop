@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+X-Nemo-Application-Type=silica-qt5
+Icon=ru.auroraos.lab2
+Exec=/usr/bin/ru.auroraos.lab2
+Name=Task List
+Name[ru]=Список задач
+
+[X-Sailjail]
+Permissions=Audio;Camera;Documents;Downloads;Internet;Microphone;Music;Pictures;Videos
+OrganizationName=ru.auroraos
+ApplicationName=lab2
+ExecDBus=/usr/bin/ru.auroraos.lab2

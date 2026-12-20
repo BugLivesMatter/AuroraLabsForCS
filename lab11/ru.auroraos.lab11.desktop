@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+X-Nemo-Application-Type=silica-qt5
+Icon=ru.auroraos.lab11
+Exec=/usr/bin/ru.auroraos.lab11
+Name=Task list
+Name[ru]=Список задач · Язык
+
+[X-Sailjail]
+Permissions=
+OrganizationName=ru.auroraos
+ApplicationName=lab11
+ExecDBus=/usr/bin/ru.auroraos.lab11

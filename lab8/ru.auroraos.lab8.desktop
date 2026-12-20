@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+X-Nemo-Application-Type=silica-qt5
+Icon=ru.auroraos.lab8
+Exec=/usr/bin/ru.auroraos.lab8
+Name=Media lab
+Name[ru]=Запись и просмотр клипа
+
+[X-Sailjail]
+Permissions=Audio;Camera;Microphone;Videos
+OrganizationName=ru.auroraos
+ApplicationName=lab8
+ExecDBus=/usr/bin/ru.auroraos.lab8
